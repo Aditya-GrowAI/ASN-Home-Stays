@@ -1,0 +1,24 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+html { scroll-behavior: smooth; }
+body { @apply bg-ink text-fog font-sans antialiased; }
+@layer components {
+  .glass { @apply bg-white/10 backdrop-blur-xl border border-white/20 shadow-[0_20px_60px_-20px_rgba(0,0,0,.6)]; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber; }
+  .btn-light { @apply bg-white text-ink hover:bg-sand; }
+  .btn-amber { @apply bg-amber text-ink hover:brightness-110; }
+  .field { @apply w-full rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-amber/70; }
+  .h-display { @apply font-display font-light tracking-tight leading-[1.02]; }
+}
+select.field option { color: #10181b; }
+.react-datepicker-wrapper { width: 100%; }
+.react-datepicker { font-family: 'DM Sans', sans-serif; border: 0; border-radius: 1.25rem; background: #16262a; color: #dfe8e8; box-shadow: 0 20px 60px -20px #000; }
+.react-datepicker__header { background: transparent; border: 0; }
+.react-datepicker__current-month, .react-datepicker__day-name, .react-datepicker__day { color: #dfe8e8; }
+.react-datepicker__day:hover { background: #3f6b70; border-radius: 9999px; }
+.react-datepicker__day--disabled, .react-datepicker__day--excluded { color: #ffffff40 !important; text-decoration: line-through; }
+.react-datepicker__day--in-range, .react-datepicker__day--in-selecting-range { background: #3f6b70 !important; color: #fff; }
+.react-datepicker__day--selected, .react-datepicker__day--range-start, .react-datepicker__day--range-end { background: #e6b45c !important; color: #10181b !important; border-radius: 9999px; }
+.react-datepicker-popper { z-index: 50; }
+.react-datepicker__triangle { display: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
