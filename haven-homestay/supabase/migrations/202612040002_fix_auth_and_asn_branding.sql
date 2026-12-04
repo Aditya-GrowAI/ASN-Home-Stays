@@ -64,3 +64,4 @@ update public.rooms
 set description = 'All AC bedrooms, spacious living hall, stocked kitchen, balcony and rooftop pergola.'
 where id = 'full'
   and description = 'All bedrooms, living area, kitchen and rooftop pergola.';
+
