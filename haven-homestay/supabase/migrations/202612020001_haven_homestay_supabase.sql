@@ -1,7 +1,9 @@
--- Haven House: Supabase Schema, RLS, Storage & Server-Side RPCs
--- Run this migration in your Supabase SQL Editor (Dashboard -> SQL Editor -> New query).
+-- ============================================================
+-- HAVEN HOUSE: SUPABASE SCHEMA, RLS, STORAGE & SERVER-SIDE RPCs
+-- Rerunnable migration: existing policies are safely replaced.
+-- ============================================================
 
--- 1. Private schema for internal authorization helpers (not exposed via PostgREST)
+-- 1. Private schema for internal authorization helpers
 create schema if not exists private;
 revoke all on schema private from public;
 grant usage on schema private to authenticated;
@@ -311,7 +313,14 @@ grant select on public.bookings, public.payments, public.audit_logs to authentic
 grant select, update on public.admin_notifications to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
+-- Remove existing policies before recreating them.
+-- This makes policy creation safe on repeated migration runs.
+
 -- profiles
+drop policy if exists "Users can view own profile or admin views all" on public.profiles;
+drop policy if exists "Users can insert own customer profile" on public.profiles;
+drop policy if exists "Users can update own profile" on public.profiles;
+
 create policy "Users can view own profile or admin views all"
   on public.profiles for select to authenticated
   using ((select auth.uid()) = id or (select private.is_admin()));
@@ -326,6 +335,11 @@ create policy "Users can update own profile"
   with check ((select auth.uid()) = id or (select private.is_admin()));
 
 -- rooms
+drop policy if exists "Anyone can view active rooms or admin views all" on public.rooms;
+drop policy if exists "Admins can insert rooms" on public.rooms;
+drop policy if exists "Admins can update rooms" on public.rooms;
+drop policy if exists "Admins can delete rooms" on public.rooms;
+
 create policy "Anyone can view active rooms or admin views all"
   on public.rooms for select to anon, authenticated
   using (is_active = true or (select private.is_admin()));
@@ -344,6 +358,10 @@ create policy "Admins can delete rooms"
   using ((select private.is_admin()));
 
 -- blocked_dates
+drop policy if exists "Admins view blocked dates" on public.blocked_dates;
+drop policy if exists "Admins insert blocked dates" on public.blocked_dates;
+drop policy if exists "Admins delete blocked dates" on public.blocked_dates;
+
 create policy "Admins view blocked dates"
   on public.blocked_dates for select to authenticated
   using ((select private.is_admin()));
@@ -357,6 +375,9 @@ create policy "Admins delete blocked dates"
   using ((select private.is_admin()));
 
 -- site_settings
+drop policy if exists "Anyone can read site settings" on public.site_settings;
+drop policy if exists "Admins can update site settings" on public.site_settings;
+
 create policy "Anyone can read site settings"
   on public.site_settings for select to anon, authenticated
   using (true);
@@ -367,6 +388,9 @@ create policy "Admins can update site settings"
   with check ((select private.is_admin()));
 
 -- bookings & payments (direct writes disabled; handled exclusively via RPCs)
+drop policy if exists "Customers view own bookings and admins view all" on public.bookings;
+drop policy if exists "Customers view own payments and admins view all" on public.payments;
+
 create policy "Customers view own bookings and admins view all"
   on public.bookings for select to authenticated
   using ((select auth.uid()) = user_id or (select private.is_admin()));
@@ -376,6 +400,10 @@ create policy "Customers view own payments and admins view all"
   using ((select auth.uid()) = user_id or (select private.is_admin()));
 
 -- audit_logs & admin_notifications
+drop policy if exists "Admins can view audit logs" on public.audit_logs;
+drop policy if exists "Admins can view notifications" on public.admin_notifications;
+drop policy if exists "Admins can update notifications" on public.admin_notifications;
+
 create policy "Admins can view audit logs"
   on public.audit_logs for select to authenticated
   using ((select private.is_admin()));
@@ -400,7 +428,14 @@ set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
     allowed_mime_types = excluded.allowed_mime_types;
 
+-- Remove existing storage policies before recreating them.
+
 -- payment-qr storage policies (admin upload/replace/remove)
+drop policy if exists "Admin select payment-qr" on storage.objects;
+drop policy if exists "Admin insert payment-qr" on storage.objects;
+drop policy if exists "Admin update payment-qr" on storage.objects;
+drop policy if exists "Admin delete payment-qr" on storage.objects;
+
 create policy "Admin select payment-qr"
   on storage.objects for select to authenticated
   using (bucket_id = 'payment-qr' and (select private.is_admin()));
@@ -419,6 +454,11 @@ create policy "Admin delete payment-qr"
   using (bucket_id = 'payment-qr' and (select private.is_admin()));
 
 -- site-assets storage policies (admin upload/replace/remove)
+drop policy if exists "Admin select site-assets" on storage.objects;
+drop policy if exists "Admin insert site-assets" on storage.objects;
+drop policy if exists "Admin update site-assets" on storage.objects;
+drop policy if exists "Admin delete site-assets" on storage.objects;
+
 create policy "Admin select site-assets"
   on storage.objects for select to authenticated
   using (bucket_id = 'site-assets' and (select private.is_admin()));
@@ -436,7 +476,13 @@ create policy "Admin delete site-assets"
   on storage.objects for delete to authenticated
   using (bucket_id = 'site-assets' and (select private.is_admin()));
 
--- payment-screenshots storage policies (PRIVATE bucket: customer folder scoped by auth.uid(), admin can read/delete)
+-- payment-screenshots storage policies
+-- PRIVATE bucket: customer folder scoped by auth.uid(),
+-- admin can read/delete.
+drop policy if exists "Customers upload own payment screenshots" on storage.objects;
+drop policy if exists "Customers view own and admins view all payment screenshots" on storage.objects;
+drop policy if exists "Admins delete payment screenshots" on storage.objects;
+
 create policy "Customers upload own payment screenshots"
   on storage.objects for insert to authenticated
   with check (
@@ -608,7 +654,8 @@ $$;
 revoke all on function public.create_booking(text, date, date, integer, text, text, text, text) from public, anon;
 grant execute on function public.create_booking(text, date, date, integer, text, text, text, text) to authenticated;
 
--- Customer submits UPI payment screenshot proof -> moves booking to payment_verification_pending
+-- Customer submits UPI payment screenshot proof
+-- Moves booking to payment_verification_pending
 create or replace function public.submit_payment_proof(
   p_booking_id uuid,
   p_upi_ref text,
@@ -846,7 +893,8 @@ $$;
 revoke all on function public.admin_verify_payment(uuid, text, text) from public, anon;
 grant execute on function public.admin_verify_payment(uuid, text, text) to authenticated;
 
--- Admin booking management (confirm, cancel, complete, or record verified balance payment)
+-- Admin booking management
+-- (confirm, cancel, complete, or record verified balance payment)
 create or replace function public.admin_update_booking(
   p_booking_id uuid,
   p_status text,
@@ -943,3 +991,12 @@ values (
   ]'::jsonb
 )
 on conflict (id) do nothing;
+
+-- Assign admin role to the specified account
+update public.profiles
+set role = 'admin'
+where email = 'adityasairamsakamuri@gmail.com';
+
+-- ============================================================
+-- END OF HAVEN HOUSE MIGRATION
+-- ============================================================
