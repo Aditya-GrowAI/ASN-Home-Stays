@@ -451,7 +451,7 @@ export default function AdminDashboard() {
           <p className="flex items-center gap-2 text-xs uppercase tracking-wider text-amber">
             <ShieldCheck size={14} /> Host Administration
           </p>
-          <h1 className="mt-1 font-display text-3xl sm:text-4xl text-white">Haven House Dashboard</h1>
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl text-white">ASN Home Stay Dashboard</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button

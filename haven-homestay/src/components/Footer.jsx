@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Phone, Mail, MapPin, Instagram, Facebook, Twitter, Home as HomeIcon } from 'lucide-react'
+import { Phone, Mail, MapPin, Instagram, Facebook, Twitter } from 'lucide-react'
 import { NAV } from '../data'
 import { useBooking } from '../ctx'
 
@@ -10,11 +10,11 @@ export default function Footer() {
     <footer id="contact" className="scroll-mt-20 border-t border-white/10 bg-[#0b1214]">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-4 lg:px-8">
         <div className="md:col-span-1">
-          <p className="flex items-center gap-2 font-display text-xl text-white">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber text-ink"><HomeIcon size={18} /></span>
+          <p className="flex items-center gap-2.5 font-display text-xl text-white">
+            <img src="/images/ASNLogo.jpeg" alt="ASN Home Stay Logo" className="h-9 w-9 rounded-xl bg-white p-0.5 object-cover" />
             {settings.property_name}
           </p>
-          <p className="mt-4 text-sm text-fog/60">A premium homestay for slow mornings and easy evenings.</p>
+          <p className="mt-4 text-sm text-fog/60">A warm, comfortable homestay for slow mornings and easy evenings.</p>
           <div className="mt-5 flex gap-3">
             {[[Instagram, 'Instagram'], [Facebook, 'Facebook'], [Twitter, 'Twitter']].map(([I, l]) => (
               <a key={l} href="#" aria-label={l} className="glass grid h-10 w-10 place-items-center rounded-full hover:bg-white/20"><I size={16} /></a>
@@ -38,8 +38,8 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h3 className="font-display text-white">Find us</h3>
-          <div className="mt-4 grid h-32 place-items-center rounded-2xl border border-dashed border-white/20 p-3 text-center text-xs text-fog/50">
+          <h3 className="font-display text-white">Check-in Notes</h3>
+          <div className="mt-4 grid min-h-[8rem] place-items-center rounded-2xl border border-dashed border-white/20 p-4 text-center text-xs text-fog/60">
             {settings.booking_instructions}
           </div>
         </div>

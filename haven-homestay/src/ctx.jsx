@@ -10,10 +10,10 @@ const DEFAULT_SETTINGS = {
   property_name: FALLBACK_PROPERTY.name,
   property_location: FALLBACK_PROPERTY.location,
   property_tagline: 'A place to unwind, reconnect, and experience comfort.',
-  property_description: 'Three floors of warm timber tones, stone and glass, with a shaded balcony, rooftop pergola and covered parking.',
+  property_description: 'Spacious AC bedrooms, a sunlit living hall, stocked kitchen, shaded balcony and rooftop pergola.',
   property_image_url: FALLBACK_PROPERTY.image,
   contact_phone: '+91 00000 00000',
-  contact_email: 'stay@havenhouse.example',
+  contact_email: 'stay@asnhomestay.example',
   upi_id: '',
   upi_payee_name: FALLBACK_PROPERTY.name,
   qr_code_path: null,
@@ -29,12 +29,14 @@ const DEFAULT_SETTINGS = {
 }
 
 function normalizeRoom(r) {
+  const fallbackImg = FALLBACK_ROOMS.find((f) => f.id === r.id)?.image || '/images/ASNBed.jpeg'
   return {
     id: r.id,
     name: r.name,
     desc: r.description ?? r.desc ?? '',
     price: Number(r.price_per_night ?? r.price ?? 0),
     max: Number(r.max_guests ?? r.max ?? 1),
+    image: r.image || fallbackImg,
     is_active: r.is_active ?? true,
     sort_order: r.sort_order ?? 0,
   }
@@ -61,16 +63,19 @@ export function BookingProvider({ children }) {
       setRoomId((prev) => (normalized.some((r) => r.id === prev) ? prev : normalized[0].id))
     }
     if (siteRow) {
+      const dbGallery = Array.isArray(siteRow.gallery_images) ? siteRow.gallery_images : []
+      const isLegacySinglePhotoGallery = dbGallery.length === 0 || dbGallery.every((g) => g.src === '/images/property.jpg')
       setSettings({
         ...DEFAULT_SETTINGS,
         ...siteRow,
+        property_name: !siteRow.property_name || siteRow.property_name === 'Haven House' ? 'ASN Home Stay' : siteRow.property_name,
+        upi_payee_name: !siteRow.upi_payee_name || siteRow.upi_payee_name === 'Haven House' ? 'ASN Home Stay' : siteRow.upi_payee_name,
+        contact_email: !siteRow.contact_email || siteRow.contact_email === 'stay@havenhouse.example' ? 'stay@asnhomestay.example' : siteRow.contact_email,
         advance_payment_value: Number(siteRow.advance_payment_value ?? 30),
         cleaning_fee: Number(siteRow.cleaning_fee ?? FALLBACK_FEES.cleaning),
         service_fee_rate: Number(siteRow.service_fee_rate ?? FALLBACK_FEES.service),
         gst_rate: Number(siteRow.gst_rate ?? FALLBACK_FEES.gst),
-        gallery_images: Array.isArray(siteRow.gallery_images) && siteRow.gallery_images.length > 0
-          ? siteRow.gallery_images
-          : FALLBACK_GALLERY,
+        gallery_images: isLegacySinglePhotoGallery ? FALLBACK_GALLERY : dbGallery,
       })
     }
   }, [])
@@ -97,7 +102,7 @@ export function BookingProvider({ children }) {
   }, [roomId, refreshAvailability])
 
   const value = useMemo(() => {
-    const room = rooms.find((r) => r.id === roomId) ?? rooms[0] ?? { id: '', name: '', price: 0, max: 1, desc: '' }
+    const room = rooms.find((r) => r.id === roomId) ?? rooms[0] ?? { id: '', name: '', price: 0, max: 1, desc: '', image: '/images/ASNBed.jpeg' }
     const nights = checkIn && checkOut ? Math.round((checkOut - checkIn) / 864e5) : 0
     const base = Math.round(nights * room.price)
     const cleaning = nights ? Math.round(settings.cleaning_fee) : 0

@@ -10,7 +10,7 @@ import AdvancePaymentSection from '../components/AdvancePaymentSection'
 
 export default function BookingPage() {
   const b = useBooking()
-  const { user, profile, signIn, signUp } = useAuth()
+  const { user, profile, signIn, signUp, resendConfirmation } = useAuth()
 
   const [guest, setGuest] = useState({ name: '', email: '', phone: '', requests: '' })
   const [authMode, setAuthMode] = useState('signin')
@@ -18,6 +18,7 @@ export default function BookingPage() {
   const [authBusy, setAuthBusy] = useState(false)
   const [authError, setAuthError] = useState('')
   const [authNotice, setAuthNotice] = useState('')
+  const [needsConfirm, setNeedsConfirm] = useState(false)
 
   const [bookingBusy, setBookingBusy] = useState(false)
   const [bookingError, setBookingError] = useState('')
@@ -47,6 +48,7 @@ export default function BookingPage() {
     e.preventDefault()
     setAuthError('')
     setAuthNotice('')
+    setNeedsConfirm(false)
     setAuthBusy(true)
     try {
       if (authMode === 'signin') {
@@ -59,13 +61,34 @@ export default function BookingPage() {
           phone: authForm.phone || guest.phone,
         })
         if (!res.session) {
-          setAuthNotice('Account created! Please check your email to confirm, then sign in.')
+          setNeedsConfirm(true)
+          setAuthNotice('Account created! Please check your email inbox (or spam) to confirm your email, then sign in.')
           setAuthMode('signin')
         }
       }
       setAuthForm((f) => ({ ...f, password: '' }))
     } catch (err) {
-      setAuthError(err.message || 'Authentication failed.')
+      const msg = err.message || 'Authentication failed.'
+      if (err.code === 'email_not_confirmed' || msg.toLowerCase().includes('email not confirmed')) {
+        setNeedsConfirm(true)
+        setAuthError('Your email is not confirmed yet. Check your inbox or click Resend confirmation below.')
+      } else {
+        setAuthError(msg)
+      }
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  const handleResendConfirm = async () => {
+    if (!authForm.email.trim()) return
+    setAuthBusy(true)
+    setAuthError('')
+    try {
+      await resendConfirmation(authForm.email)
+      setAuthNotice('Confirmation email resent! Check your inbox or spam folder.')
+    } catch (err) {
+      setAuthError(err.message || 'Could not resend confirmation email.')
     } finally {
       setAuthBusy(false)
     }
@@ -197,7 +220,16 @@ export default function BookingPage() {
                         <button type="button" onClick={() => setAuthMode('signup')} className={`rounded-full px-3 py-1 font-medium ${authMode === 'signup' ? 'bg-amber text-ink' : 'text-fog/75'}`}>Sign up</button>
                       </div>
                     </div>
-                    {authError && <p className="rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">{authError}</p>}
+                    {authError && (
+                      <div className="space-y-1.5 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
+                        <p>{authError}</p>
+                        {needsConfirm && authForm.email && (
+                          <button type="button" onClick={handleResendConfirm} className="underline font-semibold text-amber">
+                            Resend confirmation email
+                          </button>
+                        )}
+                      </div>
+                    )}
                     {authNotice && <p className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-200">{authNotice}</p>}
                     <div className="grid gap-3 sm:grid-cols-2">
                       {authMode === 'signup' && (

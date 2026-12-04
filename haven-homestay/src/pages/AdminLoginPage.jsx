@@ -35,9 +35,8 @@ export default function AdminLoginPage() {
     <section className="mx-auto flex min-h-[82vh] max-w-md items-center px-5 pt-28 pb-20">
       <div className="glass w-full rounded-3xl bg-pine/60 p-7 sm:p-9 space-y-6">
         <div className="text-center space-y-2">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-amber text-ink">
-            <ShieldCheck size={24} />
-          </div>
+          <img src="/images/ASNLogo.jpeg" alt="ASN Home Stay" className="mx-auto h-14 w-14 rounded-2xl bg-white p-1 object-cover shadow-md" />
+          <p className="text-xs uppercase tracking-wider text-amber pt-1">ASN Home Stay</p>
           <h1 className="font-display text-3xl text-white">Host Admin Portal</h1>
           <p className="text-xs text-fog/65">
             Authorized administrator sign-in only. Public registration is disabled.
@@ -59,7 +58,7 @@ export default function AdminLoginPage() {
               type="email"
               required
               autoFocus
-              placeholder="admin@havenhouse.example"
+              placeholder="admin@asnhomestay.example"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -83,7 +82,7 @@ export default function AdminLoginPage() {
 
         <div className="border-t border-white/10 pt-4 text-center">
           <Link to="/" className="text-xs text-fog/65 hover:text-white underline">
-            Return to Haven House website
+            Return to ASN Home Stay website
           </Link>
         </div>
       </div>

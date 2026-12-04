@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, X, User, Home as HomeIcon, CalendarCheck, ShieldCheck } from 'lucide-react'
+import { Menu, X, User, CalendarCheck, ShieldCheck } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { NAV } from '../data'
 import { useAuth } from '../auth'
@@ -30,9 +30,13 @@ export default function Navbar() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition duration-500 ${scrolled || open || pathname !== '/' ? 'bg-ink/75 backdrop-blur-xl border-b border-white/10' : ''}`}>
       <nav aria-label="Primary" className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-        <Link to="/" className="flex items-center gap-2 font-display text-xl text-white" aria-label={`${settings.property_name} home`}>
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber text-ink"><HomeIcon size={18} /></span>
-          {settings.property_name}
+        <Link to="/" className="flex items-center gap-2.5 font-display text-xl text-white" aria-label={`${settings.property_name} home`}>
+          <img
+            src="/images/ASNLogo.jpeg"
+            alt="ASN Home Stay Logo"
+            className="h-10 w-10 rounded-xl bg-white p-0.5 object-cover shadow-sm"
+          />
+          <span>{settings.property_name}</span>
         </Link>
         <ul className="hidden lg:flex items-center gap-7 text-sm text-white/80">
           {NAV.map(([label, id]) => (

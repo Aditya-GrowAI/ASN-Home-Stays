@@ -1,6 +1,5 @@
-# Haven House: Premium Homestay (React + Vite + Tailwind)
+# ASN Home Stay (React + Vite + Tailwind + Supabase)
 npm install && npm run dev
-- Routes: `/` (all sections), `/booking`, `/privacy`, `/terms`. Nav links scroll to sections.
-- Data and fees: `src/data.js`. Booking state and price maths: `src/ctx.jsx`.
-- Backend hooks: swap `ROOMS`/`BOOKED` for API calls; `BookingPage.submit()` and `LoginModal.submit()` are the integration points for bookings, payments and auth.
-- Gallery uses crops of the single property photo. Replace entries in `GALLERY` with real shots.
+- Routes: `/` (all sections), `/booking`, `/my-bookings`, `/admin/login`, `/admin`, `/privacy`, `/terms`.
+- Data defaults: `src/data.js`. Live booking state and pricing: `src/ctx.jsx`. Auth state: `src/auth.jsx`.
+- Supabase migrations: `supabase/migrations/202612020001_haven_homestay_supabase.sql` and `supabase/migrations/202612040002_fix_auth_and_asn_branding.sql`.

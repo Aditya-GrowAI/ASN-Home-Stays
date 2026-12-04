@@ -178,7 +178,7 @@ export default function AdvancePaymentSection({ booking, latestPayment, settings
                 </div>
               </div>
             )}
-            <p className="mt-3 text-xs font-medium text-white">{settings?.upi_payee_name || 'Haven House'}</p>
+            <p className="mt-3 text-xs font-medium text-white">{settings?.upi_payee_name || 'ASN Home Stay'}</p>
             {settings?.upi_id && (
               <button
                 type="button"
